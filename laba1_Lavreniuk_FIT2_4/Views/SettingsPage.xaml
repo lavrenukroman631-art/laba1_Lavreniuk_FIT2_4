@@ -28,6 +28,10 @@
 
         </Picker>
 
+		<Button
+            Text="Журнал подій"
+            Clicked="OnLogsClicked" />
+
         <Button
             Text="Назад"
             Clicked="OnBackClicked" />

@@ -1,10 +1,11 @@
 ﻿
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using laba1_Lavreniuk_FIT2_4.Models;
+using laba1_Lavreniuk_FIT2_4.Repositories;
+using Microsoft.Extensions.Logging;
 using Microsoft.Maui.Controls;
 using Microsoft.Maui.Storage;
 
@@ -14,14 +15,16 @@ public class StudentViewModel : INotifyPropertyChanged, IQueryAttributable
 {
     public static StudentViewModel? Instance { get; private set; }
 
+    private readonly IStudentRepository _repository;
+    private readonly ILogger<StudentViewModel>? _logger;
     private Student _student = new();
-    private int _nextStudentId = 1;
 
     public ObservableCollection<Student> Students { get; } = new();
 
     public ICommand AddStudentCommand { get; }
     public ICommand OpenDetailsCommand { get; }
     public ICommand LoadCommand { get; }
+    public ICommand DeleteStudentCommand { get; }
 
     public string FullName
     {
@@ -66,32 +69,62 @@ public class StudentViewModel : INotifyPropertyChanged, IQueryAttributable
         }
     }
 
-    public StudentViewModel()
+    public StudentViewModel(
+        IStudentRepository repository,
+        ILogger<StudentViewModel>? logger = null)
     {
         Instance = this;
+        _repository = repository;
+        _logger = logger;
 
         _student.FullName = Preferences.Get("FormFullName", string.Empty);
         _student.Group = Preferences.Get("FormGroup", string.Empty);
         _student.AverageScore = Preferences.Get("FormAverageScore", 0.0);
 
-        AddStudentCommand = new Command(AddStudent, CanAddStudent);
+        AddStudentCommand = new Command(
+            async () => await AddStudentAsync(),
+            CanAddStudent);
+
         OpenDetailsCommand = new Command<Student>(OpenDetails);
-        LoadCommand = new Command(Load);
+
+        LoadCommand = new Command(
+            async () => await LoadAsync());
+
+        DeleteStudentCommand = new Command<Student>(
+            async (student) => await DeleteStudentAsync(student));
     }
 
-    private void AddStudent()
+    private async Task AddStudentAsync()
     {
-        Students.Add(new Student
+        try
         {
-            Id = _nextStudentId++,
-            FullName = FullName,
-            Group = Group,
-            AverageScore = AverageScore
-        });
+            Student newStudent = new()
+            {
+                FullName = FullName,
+                Group = Group,
+                AverageScore = AverageScore
+            };
 
-        FullName = string.Empty;
-        Group = string.Empty;
-        AverageScore = 0;
+            await _repository.SaveAsync(newStudent);
+            Students.Add(newStudent);
+
+            _logger?.LogInformation(
+                "Студента {FullName} успішно додано",
+                newStudent.FullName);
+
+            FullName = string.Empty;
+            Group = string.Empty;
+            AverageScore = 0;
+        }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "Помилка під час додавання студента");
+
+            await Shell.Current.DisplayAlert(
+                "Помилка",
+                "Не вдалося додати студента.",
+                "OK");
+        }
     }
 
     private bool CanAddStudent()
@@ -104,30 +137,123 @@ public class StudentViewModel : INotifyPropertyChanged, IQueryAttributable
         if (student == null)
             return;
 
-        var parameters = new Dictionary<string, object>
+        try
         {
-            { "SelectedStudent", student }
-        };
+            _logger?.LogInformation(
+                "Відкриття деталей студента {StudentId}",
+                student.Id);
 
-        await Shell.Current.GoToAsync("studentdetail", parameters);
+            var parameters = new Dictionary<string, object>
+            {
+                { "SelectedStudent", student }
+            };
+
+            await Shell.Current.GoToAsync("studentdetail", parameters);
+        }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "Помилка відкриття деталей студента");
+        }
     }
 
-    private void Load()
+    private async Task LoadAsync()
     {
-        Debug.WriteLine("Список студентів завантажено.");
+        try
+        {
+            _logger?.LogInformation("Початок завантаження списку студентів");
+
+            var students = await _repository.GetAllAsync();
+
+            Students.Clear();
+
+            foreach (var student in students)
+                Students.Add(student);
+
+            _logger?.LogInformation(
+                "Список студентів завантажено. Кількість записів: {Count}",
+                Students.Count);
+        }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "Помилка завантаження студентів із бази даних");
+
+            await Shell.Current.DisplayAlert(
+                "Помилка",
+                "Не вдалося завантажити список студентів.",
+                "OK");
+        }
     }
 
-    public void ApplyQueryAttributes(IDictionary<string, object> query)
+    private async Task DeleteStudentAsync(Student? student)
+    {
+        if (student == null)
+            return;
+
+        bool confirm = await Shell.Current.DisplayAlert(
+            "Видалення студента",
+            $"Ви дійсно хочете видалити {student.FullName}?",
+            "Так",
+            "Ні");
+
+        if (!confirm)
+        {
+            _logger?.LogInformation(
+                "Видалення студента {StudentId} скасовано",
+                student.Id);
+            return;
+        }
+
+        try
+        {
+            await _repository.DeleteAsync(student);
+            Students.Remove(student);
+
+            _logger?.LogInformation(
+                "Студента {FullName} успішно видалено",
+                student.FullName);
+        }
+        catch (Exception ex)
+        {
+            _logger?.LogError(
+                ex,
+                "Помилка видалення студента {StudentId}",
+                student.Id);
+
+            await Shell.Current.DisplayAlert(
+                "Помилка",
+                "Не вдалося видалити студента.",
+                "OK");
+        }
+    }
+
+    public async void ApplyQueryAttributes(
+        IDictionary<string, object> query)
     {
         if (query.TryGetValue("OriginalStudent", out var originalValue)
             && originalValue is Student originalStudent
             && query.TryGetValue("UpdatedStudent", out var updatedValue)
             && updatedValue is Student updatedStudent)
         {
-            int index = Students.IndexOf(originalStudent);
+            try
+            {
+                await _repository.SaveAsync(updatedStudent);
 
-            if (index >= 0)
-                Students[index] = updatedStudent;
+                int index = Students.IndexOf(originalStudent);
+
+                if (index >= 0)
+                    Students[index] = updatedStudent;
+
+                _logger?.LogInformation(
+                    "Дані студента {StudentId} успішно оновлено",
+                    updatedStudent.Id);
+            }
+            catch (Exception ex)
+            {
+                _logger?.LogError(
+                    ex,
+                    "Помилка оновлення студента {StudentId}",
+                    updatedStudent.Id);
+            }
         }
     }
 
