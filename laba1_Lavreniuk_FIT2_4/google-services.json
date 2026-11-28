@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "733106607328",
+    "project_id": "studentcabinet",
+    "storage_bucket": "studentcabinet.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:733106607328:android:81960e979643f81858ac85",
+        "android_client_info": {
+          "package_name": "com.companyname.laba1_lavreniuk_fit2_4"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBPXMmXCVpoDXRz48ygz9_coMemYdYkvVI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

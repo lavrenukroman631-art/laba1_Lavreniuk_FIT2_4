@@ -16,6 +16,10 @@ namespace laba1_Lavreniuk_FIT2_4
             Routing.RegisterRoute(
                 "settings",
                 typeof(SettingsPage));
+
+            Routing.RegisterRoute(
+                "logs",
+                typeof(LogsPage));
         }
     }
 }

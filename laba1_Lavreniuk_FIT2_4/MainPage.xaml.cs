@@ -13,6 +13,8 @@ public partial class MainPage : ContentPage
     {
         InitializeComponent();
 
+        Debug.WriteLine("ПАПКА APPDATA: " + FileSystem.AppDataDirectory);
+
         var services = Application.Current!
             .Handler!
             .MauiContext!
@@ -34,8 +36,9 @@ public partial class MainPage : ContentPage
             Debug.WriteLine(ex.ToString());
         }
 
-        
+
     }
+
 
     protected override void OnAppearing()
     {
@@ -44,6 +47,7 @@ public partial class MainPage : ContentPage
         var viewModel = (StudentViewModel)BindingContext;
         viewModel.LoadCommand.Execute(null);
     }
+
 
     protected override void OnDisappearing()
     {
@@ -56,4 +60,5 @@ public partial class MainPage : ContentPage
     {
         await Shell.Current.GoToAsync("settings");
     }
+
 }

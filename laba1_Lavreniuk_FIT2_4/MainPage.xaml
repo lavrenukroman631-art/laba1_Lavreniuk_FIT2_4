@@ -20,6 +20,7 @@
                 Text="Налаштування теми"
                 Clicked="OnSettingsClicked" />
 
+            
             <Entry
                 Text="{Binding FullName, Mode=TwoWay}"
                 Placeholder="ПІБ студента" />

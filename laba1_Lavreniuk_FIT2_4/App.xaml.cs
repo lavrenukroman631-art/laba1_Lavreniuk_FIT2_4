@@ -1,5 +1,6 @@
 ﻿
 using System.Diagnostics;
+using Serilog;
 using laba1_Lavreniuk_FIT2_4.Services;
 
 namespace laba1_Lavreniuk_FIT2_4
@@ -12,6 +13,29 @@ namespace laba1_Lavreniuk_FIT2_4
         {
             InitializeComponent();
 
+            // Глобальна обробка необроблених винятків
+            AppDomain.CurrentDomain.UnhandledException += (sender, e) =>
+            {
+                var exception = e.ExceptionObject as Exception;
+
+                Log.Fatal(
+                    exception,
+                    "Необроблений виняток у AppDomain. Завершення програми: {IsTerminating}",
+                    e.IsTerminating);
+            };
+
+            // Обробка необроблених винятків у фонових завданнях
+            TaskScheduler.UnobservedTaskException += (sender, e) =>
+            {
+                Log.Error(
+                    e.Exception,
+                    "Необроблений виняток у фоновому Task.");
+
+                e.SetObserved();
+            };
+
+            
+
             string savedTheme = Preferences.Get("AppTheme", "Світла");
 
             UserAppTheme = savedTheme == "Темна"
@@ -22,6 +46,8 @@ namespace laba1_Lavreniuk_FIT2_4
 
             MainPage = new AppShell();
         }
+
+        
 
         protected override Window CreateWindow(IActivationState? activationState)
         {
@@ -50,5 +76,7 @@ namespace laba1_Lavreniuk_FIT2_4
 
             return window;
         }
+
+
     }
 }

@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="laba1_Lavreniuk_FIT2_4.Views.LogsPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Журнал подій">
+
+    <Grid Padding="15"
+          RowDefinitions="Auto,Auto,Auto,*,Auto"
+          RowSpacing="10">
+
+        <Label
+            Grid.Row="0"
+            Text="Журнал подій застосунку"
+            FontSize="24"
+            FontAttributes="Bold" />
+
+        <Picker
+            Grid.Row="1"
+            x:Name="LevelPicker"
+            Title="Фільтр за рівнем"
+            SelectedIndexChanged="OnFilterChanged">
+            <Picker.Items>
+                <x:String>Усі рівні</x:String>
+                <x:String>Information</x:String>
+                <x:String>Warning</x:String>
+                <x:String>Error</x:String>
+                <x:String>Fatal</x:String>
+            </Picker.Items>
+        </Picker>
+
+        <VerticalStackLayout Grid.Row="2" Spacing="5">
+            <Button
+                Text="Оновити"
+                Clicked="OnRefreshClicked" />
+
+            <Label
+                x:Name="CountLabel"
+                Text="Записів: 0"
+                FontSize="14" />
+        </VerticalStackLayout>
+
+        <CollectionView
+            Grid.Row="3"
+            x:Name="LogsCollection"
+            VerticalOptions="Fill"
+            ItemsLayout="VerticalList">
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Frame
+                        Padding="10"
+                        Margin="0,3"
+                        BorderColor="Gray"
+                        CornerRadius="8">
+
+                        <VerticalStackLayout Spacing="5">
+                            <Label
+                                Text="{Binding Level}"
+                                FontAttributes="Bold"
+                                FontSize="14" />
+
+                            <Label
+                                Text="{Binding Timestamp}"
+                                FontSize="11"
+                                TextColor="Gray" />
+
+                            <Label
+                                Text="{Binding Message}"
+                                FontSize="13"
+                                LineBreakMode="WordWrap" />
+                        </VerticalStackLayout>
+                    </Frame>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <Button
+            Grid.Row="4"
+            Text="Назад"
+            Clicked="OnBackClicked" />
+
+    </Grid>
+</ContentPage>

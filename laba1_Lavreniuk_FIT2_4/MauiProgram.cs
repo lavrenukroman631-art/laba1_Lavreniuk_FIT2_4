@@ -1,7 +1,15 @@
 ﻿
+using System.IO;
 using Microsoft.Extensions.Logging;
+using Microsoft.Maui.LifecycleEvents;
+using Serilog;
 using laba1_Lavreniuk_FIT2_4.Services;
 using laba1_Lavreniuk_FIT2_4.Repositories;
+
+#if ANDROID
+using Plugin.Firebase.Core.Platforms.Android;
+using Plugin.Firebase.Crashlytics;
+#endif
 
 namespace laba1_Lavreniuk_FIT2_4
 {
@@ -19,12 +27,43 @@ namespace laba1_Lavreniuk_FIT2_4
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
                 });
 
-            builder.Services.AddSingleton<IAppStateService, AppStateService>();
+#if ANDROID
+            builder.ConfigureLifecycleEvents(events =>
+            {
+                events.AddAndroid(android => android.OnCreate((activity, _) =>
+                {
+                    CrossFirebase.Initialize(activity);
+                    CrossFirebaseCrashlytics.Current.SetCrashlyticsCollectionEnabled(true);
+                }));
+            });
+#endif
 
-            // Реєстрація репозиторію студентів
+            // Створення папки для логів
+            string logDirectory = Path.Combine(
+                FileSystem.AppDataDirectory, "logs");
+
+            Directory.CreateDirectory(logDirectory);
+
+            // Налаштування Serilog
+            Log.Logger = new LoggerConfiguration()
+                .MinimumLevel.Debug()
+                .WriteTo.Console()
+                .WriteTo.File(
+                    Path.Combine(logDirectory, "app-.log"),
+                    rollingInterval: RollingInterval.Day,
+                    retainedFileCountLimit: 7,
+                    shared: true)
+                .CreateLogger();
+
+            // Підключення Serilog до ILogger
+            builder.Logging.AddSerilog(Log.Logger, dispose: true);
+
+            // Реєстрація сервісів
+            builder.Services.AddSingleton<IAppStateService, AppStateService>();
             builder.Services.AddSingleton<IStudentRepository, StudentRepository>();
             builder.Services.AddSingleton<SyncService>();
             builder.Services.AddSingleton<EncryptionService>();
+
 #if DEBUG
             builder.Logging.AddDebug();
 #endif
