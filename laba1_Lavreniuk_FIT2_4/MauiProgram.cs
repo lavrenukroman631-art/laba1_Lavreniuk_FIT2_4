@@ -1,11 +1,11 @@
-﻿
+﻿using laba1_Lavreniuk_FIT2_4.Views;
 using System.IO;
 using Microsoft.Extensions.Logging;
 using Microsoft.Maui.LifecycleEvents;
 using Serilog;
 using laba1_Lavreniuk_FIT2_4.Services;
 using laba1_Lavreniuk_FIT2_4.Repositories;
-
+using Plugin.Maui.Biometric;
 #if ANDROID
 using Plugin.Firebase.Core.Platforms.Android;
 using Plugin.Firebase.Crashlytics;
@@ -38,13 +38,13 @@ namespace laba1_Lavreniuk_FIT2_4
             });
 #endif
 
-            // Створення папки для логів
+          
             string logDirectory = Path.Combine(
                 FileSystem.AppDataDirectory, "logs");
 
             Directory.CreateDirectory(logDirectory);
 
-            // Налаштування Serilog
+        
             Log.Logger = new LoggerConfiguration()
                 .MinimumLevel.Debug()
                 .WriteTo.Console()
@@ -55,14 +55,21 @@ namespace laba1_Lavreniuk_FIT2_4
                     shared: true)
                 .CreateLogger();
 
-            // Підключення Serilog до ILogger
+         
             builder.Logging.AddSerilog(Log.Logger, dispose: true);
 
-            // Реєстрація сервісів
+           
             builder.Services.AddSingleton<IAppStateService, AppStateService>();
             builder.Services.AddSingleton<IStudentRepository, StudentRepository>();
             builder.Services.AddSingleton<SyncService>();
             builder.Services.AddSingleton<EncryptionService>();
+            builder.Services.AddSingleton<ISessionService, SessionService>();
+            builder.Services.AddSingleton<IAuthService, AuthService>();
+            builder.Services.AddTransient<LoginPage>();
+            builder.Services.AddTransient<AppShell>();
+            builder.Services.AddSingleton<IBiometric>(
+                BiometricAuthenticationService.Default);
+            builder.Services.AddSingleton<CertificatePinningService>();
 
 #if DEBUG
             builder.Logging.AddDebug();

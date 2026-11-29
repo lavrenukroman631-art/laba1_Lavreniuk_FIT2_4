@@ -22,7 +22,9 @@ public partial class MainPage : ContentPage
 
         var repository = services.GetRequiredService<IStudentRepository>();
 
-        BindingContext = new StudentViewModel(repository);
+        var sessionService = services.GetRequiredService<ISessionService>();
+
+        BindingContext = new StudentViewModel(repository, sessionService);
 
         try
         {

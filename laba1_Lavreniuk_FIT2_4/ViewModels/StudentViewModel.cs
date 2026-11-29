@@ -1,4 +1,4 @@
-﻿
+﻿using laba1_Lavreniuk_FIT2_4.Services;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
@@ -17,10 +17,13 @@ public class StudentViewModel : INotifyPropertyChanged, IQueryAttributable
 
     private readonly IStudentRepository _repository;
     private readonly ILogger<StudentViewModel>? _logger;
+    private readonly ISessionService _sessionService;
     private Student _student = new();
 
     public ObservableCollection<Student> Students { get; } = new();
 
+    public bool IsAdministrator =>
+        _sessionService.IsInRole(UserRole.Administrator);
     public ICommand AddStudentCommand { get; }
     public ICommand OpenDetailsCommand { get; }
     public ICommand LoadCommand { get; }
@@ -71,11 +74,13 @@ public class StudentViewModel : INotifyPropertyChanged, IQueryAttributable
 
     public StudentViewModel(
         IStudentRepository repository,
+        ISessionService sessionService,
         ILogger<StudentViewModel>? logger = null)
     {
         Instance = this;
         _repository = repository;
         _logger = logger;
+        _sessionService = sessionService;
 
         _student.FullName = Preferences.Get("FormFullName", string.Empty);
         _student.Group = Preferences.Get("FormGroup", string.Empty);
@@ -188,6 +193,20 @@ public class StudentViewModel : INotifyPropertyChanged, IQueryAttributable
     {
         if (student == null)
             return;
+        
+        if (!_sessionService.IsInRole(UserRole.Administrator))
+        {
+            _logger?.LogWarning(
+                "Користувач без прав адміністратора спробував видалити студента {StudentId}",
+                student.Id);
+
+            await Shell.Current.DisplayAlert(
+                "Доступ заборонено",
+                "Тільки адміністратор може видаляти записи студентів.",
+                "OK");
+
+            return;
+        }
 
         bool confirm = await Shell.Current.DisplayAlert(
             "Видалення студента",

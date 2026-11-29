@@ -1,19 +1,21 @@
-﻿
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using Serilog;
 using laba1_Lavreniuk_FIT2_4.Services;
+using laba1_Lavreniuk_FIT2_4.Views;
 
 namespace laba1_Lavreniuk_FIT2_4
 {
     public partial class App : Application
     {
         private readonly IAppStateService _appStateService;
+        private readonly LoginPage _loginPage;
 
-        public App(IAppStateService appStateService)
+        public App(
+            IAppStateService appStateService,
+            LoginPage loginPage)
         {
             InitializeComponent();
 
-            // Глобальна обробка необроблених винятків
             AppDomain.CurrentDomain.UnhandledException += (sender, e) =>
             {
                 var exception = e.ExceptionObject as Exception;
@@ -24,7 +26,6 @@ namespace laba1_Lavreniuk_FIT2_4
                     e.IsTerminating);
             };
 
-            // Обробка необроблених винятків у фонових завданнях
             TaskScheduler.UnobservedTaskException += (sender, e) =>
             {
                 Log.Error(
@@ -34,8 +35,6 @@ namespace laba1_Lavreniuk_FIT2_4
                 e.SetObserved();
             };
 
-            
-
             string savedTheme = Preferences.Get("AppTheme", "Світла");
 
             UserAppTheme = savedTheme == "Темна"
@@ -44,10 +43,8 @@ namespace laba1_Lavreniuk_FIT2_4
 
             _appStateService = appStateService;
 
-            MainPage = new AppShell();
+            MainPage = _loginPage = loginPage;
         }
-
-        
 
         protected override Window CreateWindow(IActivationState? activationState)
         {
@@ -76,7 +73,5 @@ namespace laba1_Lavreniuk_FIT2_4
 
             return window;
         }
-
-
     }
 }
