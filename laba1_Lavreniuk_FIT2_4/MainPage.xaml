@@ -20,6 +20,7 @@
                 Text="Налаштування теми"
                 Clicked="OnSettingsClicked" />
 
+            
             <Entry
                 Text="{Binding FullName, Mode=TwoWay}"
                 Placeholder="ПІБ студента" />
@@ -76,6 +77,13 @@
                                     Text="Детальніше"
                                     Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.OpenDetailsCommand}"
                                     CommandParameter="{Binding .}" />
+                                <Button
+                                    Text="Видалити студента"
+                                    BackgroundColor="Red"
+                                    TextColor="White"
+                                    IsVisible="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.IsAdministrator}"
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.DeleteStudentCommand}"
+                                    CommandParameter="{Binding .}" />       
 
                             </VerticalStackLayout>
 
