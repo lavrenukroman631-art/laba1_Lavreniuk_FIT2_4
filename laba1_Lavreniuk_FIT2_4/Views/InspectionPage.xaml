@@ -1,0 +1,117 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="laba1_Lavreniuk_FIT2_4.Views.InspectionPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Огляд об'єкта">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="15">
+
+            <Label
+                Text="{Binding ConnectionStatus}"
+                FontSize="16"
+                HorizontalOptions="Center"
+                FontAttributes="Bold" />
+
+            <Label
+                Text="Створення запису огляду"
+                FontSize="24"
+                FontAttributes="Bold"
+                HorizontalOptions="Center" />
+
+            <Label Text="Номер об'єкта" />
+
+            <Entry
+                Placeholder="Введіть номер"
+                Text="{Binding WagonNumber}" />
+
+            <Label Text="Опис несправності" />
+
+            <Editor
+                Placeholder="Опишіть виявлені несправності..."
+                Text="{Binding DefectDescription}"
+                AutoSize="TextChanges"
+                HeightRequest="100" />
+
+            <Button
+                Text="Зробити фото"
+                Command="{Binding TakePhotoCommand}" />
+
+            <Image
+                Source="{Binding PhotoPath}"
+                HeightRequest="200"
+                Aspect="AspectFit" />
+
+            <Button
+                Text="Отримати координати"
+                Command="{Binding GetLocationCommand}" />
+
+            <Label
+                Text="{Binding Latitude, StringFormat='Широта: {0:F6}'}" />
+
+            <Label
+                Text="{Binding Longitude, StringFormat='Довгота: {0:F6}'}" />
+
+            <Button
+                Text="Зберегти запис"
+                Command="{Binding SaveCommand}"
+                BackgroundColor="#238636"
+                TextColor="White" />
+			<Label
+                Text="Збережені записи"
+                FontSize="22"
+                FontAttributes="Bold"
+                Margin="0,20,0,5" />
+
+			<VerticalStackLayout
+                BindableLayout.ItemsSource="{Binding Inspections}"
+                Spacing="10">
+
+				<BindableLayout.ItemTemplate>
+					<DataTemplate>
+						<Frame
+							Padding="12"
+							Margin="0,5"
+							BorderColor="Gray"
+							BackgroundColor="White">
+
+							<VerticalStackLayout Spacing="5">
+
+								<Label
+									Text="{Binding WagonNumber, StringFormat='Об’єкт: {0}'}"
+									FontAttributes="Bold"
+									FontSize="18"
+									TextColor="Black" />
+
+								<Label
+									Text="{Binding DefectDescription}"
+									TextColor="Black" />
+
+								<Label
+									Text="{Binding InspectionDate, StringFormat='Дата: {0:dd.MM.yyyy HH:mm}'}"
+									TextColor="Black" />
+
+								<Image
+									Source="{Binding PhotoPath}"
+									HeightRequest="120"
+									Aspect="AspectFit" />
+
+								<Label
+									Text="{Binding Latitude, StringFormat='Широта: {0:F6}'}"
+									TextColor="Black" />
+
+								<Label
+									Text="{Binding Longitude, StringFormat='Довгота: {0:F6}'}"
+									TextColor="Black" />
+
+							</VerticalStackLayout>
+						</Frame>
+					</DataTemplate>
+				</BindableLayout.ItemTemplate>
+
+			</VerticalStackLayout>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

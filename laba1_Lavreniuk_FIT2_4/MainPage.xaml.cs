@@ -63,4 +63,13 @@ public partial class MainPage : ContentPage
         await Shell.Current.GoToAsync("settings");
     }
 
+    private async void OnInspectionClicked(object sender, EventArgs e)
+    {
+        await Shell.Current.GoToAsync("inspection");
+    }
+
+    private async void OnMapClicked(object sender, EventArgs e)
+    {
+        await Shell.Current.GoToAsync("map");
+    }
 }

@@ -10,6 +10,14 @@ namespace laba1_Lavreniuk_FIT2_4
             InitializeComponent();
 
             Routing.RegisterRoute(
+                "map", 
+                typeof(MapPage));
+
+            Routing.RegisterRoute(
+                "inspection",
+                typeof(InspectionPage));
+
+            Routing.RegisterRoute(
                 "studentdetail",
                 typeof(StudentDetailPage));
 

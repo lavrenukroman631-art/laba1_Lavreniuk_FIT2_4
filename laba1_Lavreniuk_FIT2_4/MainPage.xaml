@@ -83,7 +83,17 @@
                                     TextColor="White"
                                     IsVisible="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.IsAdministrator}"
                                     Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.DeleteStudentCommand}"
-                                    CommandParameter="{Binding .}" />       
+                                    CommandParameter="{Binding .}" />
+                                <Button
+                                    Text="Створити запис огляду"
+                                    Clicked="OnInspectionClicked"
+                                    BackgroundColor="#2563EB"
+                                    TextColor="White" />
+                                <Button
+                                    Text="Показати карту оглядів"
+                                    Clicked="OnMapClicked"
+                                    BackgroundColor="#2563EB"
+                                    TextColor="White" />
 
                             </VerticalStackLayout>
 

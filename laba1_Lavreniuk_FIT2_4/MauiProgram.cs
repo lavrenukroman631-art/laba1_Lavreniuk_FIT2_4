@@ -10,6 +10,11 @@ using Plugin.Maui.Biometric;
 using Plugin.Firebase.Core.Platforms.Android;
 using Plugin.Firebase.Crashlytics;
 #endif
+using Microsoft.Maui.Media;
+using Microsoft.Maui.Devices.Sensors;
+using Microsoft.Maui.Networking;
+using laba1_Lavreniuk_FIT2_4.ViewModels;
+using Microsoft.Maui.Controls.Hosting;
 
 namespace laba1_Lavreniuk_FIT2_4
 {
@@ -21,8 +26,11 @@ namespace laba1_Lavreniuk_FIT2_4
 
             builder
                 .UseMauiApp<App>()
+            #if ANDROID
+                .UseMauiMaps()
+            #endif
                 .ConfigureFonts(fonts =>
-                {
+    {
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
                 });
@@ -70,6 +78,16 @@ namespace laba1_Lavreniuk_FIT2_4
             builder.Services.AddSingleton<IBiometric>(
                 BiometricAuthenticationService.Default);
             builder.Services.AddSingleton<CertificatePinningService>();
+            builder.Services.AddSingleton<IPermissionService, PermissionService>();
+            builder.Services.AddSingleton<IInspectionRepository, InspectionRepository>();
+            builder.Services.AddTransient<InspectionViewModel>();
+            builder.Services.AddTransient<InspectionPage>();
+            builder.Services.AddTransient<MapPage>();
+
+            builder.Services.AddSingleton<IMediaPicker>(MediaPicker.Default);
+            builder.Services.AddSingleton<IGeolocation>(Geolocation.Default);
+            builder.Services.AddSingleton<IAccelerometer>(Accelerometer.Default);
+            builder.Services.AddSingleton<IConnectivity>(Connectivity.Current);
 
 #if DEBUG
             builder.Logging.AddDebug();
