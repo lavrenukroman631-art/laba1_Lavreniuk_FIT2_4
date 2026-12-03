@@ -1,16 +1,39 @@
-﻿
-using System.Diagnostics;
+﻿using System.Diagnostics;
+using Serilog;
 using laba1_Lavreniuk_FIT2_4.Services;
+using laba1_Lavreniuk_FIT2_4.Views;
 
 namespace laba1_Lavreniuk_FIT2_4
 {
     public partial class App : Application
     {
         private readonly IAppStateService _appStateService;
+        private readonly LoginPage _loginPage;
 
-        public App(IAppStateService appStateService)
+        public App(
+            IAppStateService appStateService,
+            LoginPage loginPage)
         {
             InitializeComponent();
+
+            AppDomain.CurrentDomain.UnhandledException += (sender, e) =>
+            {
+                var exception = e.ExceptionObject as Exception;
+
+                Log.Fatal(
+                    exception,
+                    "Необроблений виняток у AppDomain. Завершення програми: {IsTerminating}",
+                    e.IsTerminating);
+            };
+
+            TaskScheduler.UnobservedTaskException += (sender, e) =>
+            {
+                Log.Error(
+                    e.Exception,
+                    "Необроблений виняток у фоновому Task.");
+
+                e.SetObserved();
+            };
 
             string savedTheme = Preferences.Get("AppTheme", "Світла");
 
@@ -20,7 +43,7 @@ namespace laba1_Lavreniuk_FIT2_4
 
             _appStateService = appStateService;
 
-            MainPage = new AppShell();
+            MainPage = _loginPage = loginPage;
         }
 
         protected override Window CreateWindow(IActivationState? activationState)

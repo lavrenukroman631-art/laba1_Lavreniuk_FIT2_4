@@ -1,4 +1,4 @@
-﻿
+﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Maui.Storage;
 
 namespace laba1_Lavreniuk_FIT2_4.Views;
@@ -34,4 +34,9 @@ public partial class SettingsPage : ContentPage
     {
         await Shell.Current.GoToAsync("..");
     }
+    private async void OnLogsClicked(object sender, EventArgs e)
+    {
+        await Shell.Current.GoToAsync("logs");
+    }
+
 }
